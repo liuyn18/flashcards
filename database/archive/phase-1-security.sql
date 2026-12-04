@@ -1,0 +1,20 @@
+-- FlashCards 第一阶段生产安全归档。此文件只包含注释。
+-- 来源为维护者提供的线上检查和修复结果。
+-- 生产执行时间、操作者及工单号尚未提供。
+--
+-- public.flashcards / public.review_logs / public.study_tasks 已启用 RLS。
+-- flashcards: "Users manage own flashcards" 适用于 authenticated，
+-- 已确认归属条件 auth.uid() = user_id。策略全文待核对。
+-- review_logs: "Insert own reviews" 检查新增记录的 user_id，
+-- "Read own reviews" 限制读取本人记录。
+-- study_tasks: "Own study task" 通过 auth.uid() = user_id 限制归属。
+-- anon 直接读取 public.flashcards 已实测返回 permission denied。
+--
+-- record_flashcard_review / record_task_review 均为 SECURITY INVOKER。
+-- anon 无执行权限，authenticated 可执行。
+-- 已核验函数包含身份及数据归属检查。生产函数全文待核对。
+--
+-- 以下是维护者已在生产执行的历史语句，仅供追溯。
+-- REVOKE TRUNCATE ON TABLE public.flashcards FROM authenticated;
+-- 修复后已确认 authenticated 无 TRUNCATE 权限，
+-- postgres 和 service_role 的原有权限保留。
